@@ -1,18 +1,14 @@
-use actix_web::{App, HttpServer, Result, get, web};
+use actix_web::{App, HttpServer, get, web};
 use serde::Deserialize;
 
 #[derive(Deserialize)]
 struct Info {
-    user_id: u32,
-    friend: String
+    username: String,
 }
 
-#[get("/users/{user_id}/{friend}")] // <- define path parameters
-async fn index(info: web::Path<Info>) -> Result<String> {
-    Ok(format!(
-        "Welcome {}, user_id {}!",
-        info.friend, info.user_id
-    ))
+#[get("/")]
+async fn index(info: web::Query<Info>) -> String {
+    format!("Welcome {}!", info.username)
 }
 
 #[actix_web::main]
