@@ -1,0 +1,5 @@
+GET http://localhost:8080
+X-Custom-Header: seungkyu
+
+###
+GET http://localhost:8080
