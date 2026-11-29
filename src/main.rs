@@ -1,24 +1,16 @@
-use actix_web::{App, HttpServer, Result, post, web};
-use serde::Deserialize;
+use actix_web::{get, web, App, HttpServer, Responder};
+use serde::Serialize;
 
-#[derive(Deserialize)]
-struct FormData {
-    username: String,
+#[derive(Serialize)]
+struct MyObj {
+    name: String,
 }
 
-/// extract form data using serde
-/// this handler gets called only if the content type is *x-www-form-urlencoded*
-/// and the content of the request could be deserialized to a `FormData` struct
-#[post("/")]
-async fn index(form: Option<web::Form<FormData>>) -> Result<String> {
-    Ok(format!(
-        "Welcome {}!",
-        if form.is_some() {
-            form.unwrap().username.clone()
-        } else {
-            "unknown".to_string()
-        }
-    ))
+#[get("/")]
+async fn index() -> impl Responder {
+    web::Json(MyObj {
+        name: "seungkyu".to_string(),
+    })
 }
 
 #[actix_web::main]
