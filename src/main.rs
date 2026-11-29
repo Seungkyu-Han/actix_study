@@ -1,31 +1,17 @@
-use actix_web::{web, App, HttpServer};
-use std::sync::Mutex; // Cell 제거, Mutex 사용
+use actix_web::{App, HttpServer, get, web};
 
-struct AppStateWithCounter {
-    counter: Mutex<i32>,
-}
-
-async fn index(data: web::Data<AppStateWithCounter>) -> String {
-    let mut counter = data.counter.lock().unwrap();
-    *counter += 1;
-
-    let thread_id = std::thread::current().id();
-    format!("Thread: {thread_id:?} | Request number: {counter}")
+#[get("/show")]
+async fn show_users() -> String {
+    "users".to_string()
 }
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
-    // 클로저 바깥에서 한 번만 생성 (전역 공유)
-    let counter = web::Data::new(AppStateWithCounter {
-        counter: Mutex::new(0),
-    });
-
     HttpServer::new(move || {
-        App::new()
-            .app_data(counter.clone())
-            .route("/", web::get().to(index))
+        let scope = web::scope("/users").service(show_users);
+        App::new().service(scope)
     })
-        .bind(("127.0.0.1", 8080))?
-        .run()
-        .await
+    .bind(("127.0.0.1", 8080))?
+    .run()
+    .await
 }
