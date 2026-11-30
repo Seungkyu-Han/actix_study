@@ -5,4 +5,4 @@ edition = "2024"
 
 [dependencies]
 actix-web = { version = "4", features = ["rustls-0_23"] }
-futures = "0.3.34"
+derive_more = "2.1.1"
