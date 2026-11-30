@@ -1,22 +1,12 @@
-use actix_web::{App, HttpServer, error, get};
-use actix_web::http::StatusCode;
-use derive_more::derive::{Display, Error};
-
-#[derive(Debug, Display, Error)]
-#[display("my error : {name}")]
-struct MyError {
-    name: &'static str,
-}
-
-impl error::ResponseError for MyError {
-    fn status_code(&self) -> StatusCode {
-        StatusCode::BAD_REQUEST
-    }
-}
+use actix_web::error::ErrorBadRequest;
+use actix_web::{App, HttpServer, get};
 
 #[get("/")]
-async fn index() -> Result<&'static str, MyError> {
-    Err(MyError{name: "test"})
+async fn index() -> actix_web::Result<String> {
+    // let result = Err(MyError{name: "test error"});
+
+    // result.map_err(|err| error::ErrorBadRequest(err.name))
+    Err(ErrorBadRequest("hello"))
 }
 
 #[actix_web::main]
