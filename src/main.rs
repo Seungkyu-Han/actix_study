@@ -1,11 +1,14 @@
-use actix_web::{get, App, HttpRequest, HttpServer, Result};
+use actix_web::{App, HttpServer, Result, get, web};
+use serde::Deserialize;
 
-#[get("/a/{v1}/{v2}/")]
-async fn index(req: HttpRequest) -> Result<String> {
-    let v1: u8 = req.match_info().get("v1").unwrap().parse().unwrap();
-    let v2: u8 = req.match_info().query("v2").parse().unwrap();
-    let (v3, v4): (u8, u8) = req.match_info().load().unwrap();
-    Ok(format!("Values {} {} {} {}", v1, v2, v3, v4))
+#[derive(Deserialize)]
+struct Info {
+    username: String,
+}
+
+#[get("/{username}/{id}/index.html")]
+async fn index(path_info: web::Path<Info>) -> Result<String> {
+    Ok(format!("Welcome: {}!", path_info.username))
 }
 
 #[actix_web::main]
