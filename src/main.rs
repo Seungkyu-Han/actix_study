@@ -1,29 +1,30 @@
-use actix_web::{HttpRequest, HttpResponse, Result, get, guard, http::header};
+use actix_web::{
+    HttpResponse,
+    guard::{Guard, GuardContext},
+    http,
+};
 
-#[get("/test/")]
-async fn index(req: HttpRequest) -> Result<HttpResponse> {
-    let url = req.url_for("foo", ["1", "2", "3"])?;
+struct ContentTypeHeader;
 
-    Ok(HttpResponse::Found()
-        .insert_header((header::LOCATION, url.as_str()))
-        .finish())
+impl Guard for ContentTypeHeader {
+    fn check(&self, ctx: &GuardContext<'_>) -> bool {
+        ctx.head()
+            .headers()
+            .contains_key(http::header::CONTENT_TYPE)
+    }
 }
 
 #[actix_web::main]
-async fn main() -> std::io::Result<()>{
-    use actix_web::{web, App, HttpServer};
+async fn main() -> std::io::Result<()> {
+    use actix_web::{App, HttpServer, web};
 
     HttpServer::new(|| {
-        App::new()
-            .service(
-                web::resource("/test/{a}/{b}/{c}")
-                    .name("foo")
-                    .guard(guard::Get())
-                    .to(HttpResponse::Ok),
-            )
-            .service(index)
+        App::new().route(
+            "/",
+            web::route().guard(ContentTypeHeader).to(HttpResponse::Ok),
+        )
     })
-        .bind(("127.0.0.1", 8080))?
-        .run()
-        .await
+    .bind(("127.0.0.1", 8080))?
+    .run()
+    .await
 }
