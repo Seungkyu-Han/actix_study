@@ -1,19 +1,28 @@
-use actix_web::{App, HttpServer, Result, get, web};
-use serde::Deserialize;
+use actix_web::{HttpRequest, HttpResponse, Result, get, guard, http::header};
 
-#[derive(Deserialize)]
-struct Info {
-    username: String,
-}
+#[get("/test/")]
+async fn index(req: HttpRequest) -> Result<HttpResponse> {
+    let url = req.url_for("foo", ["1", "2", "3"])?;
 
-#[get("/{username}/{id}/index.html")]
-async fn index(path_info: web::Path<Info>) -> Result<String> {
-    Ok(format!("Welcome: {}!", path_info.username))
+    Ok(HttpResponse::Found()
+        .insert_header((header::LOCATION, url.as_str()))
+        .finish())
 }
 
 #[actix_web::main]
-async fn main() -> std::io::Result<()> {
-    HttpServer::new(|| App::new().service(index))
+async fn main() -> std::io::Result<()>{
+    use actix_web::{web, App, HttpServer};
+
+    HttpServer::new(|| {
+        App::new()
+            .service(
+                web::resource("/test/{a}/{b}/{c}")
+                    .name("foo")
+                    .guard(guard::Get())
+                    .to(HttpResponse::Ok),
+            )
+            .service(index)
+    })
         .bind(("127.0.0.1", 8080))?
         .run()
         .await
