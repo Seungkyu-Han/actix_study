@@ -1,12 +1,11 @@
-use actix_web::error::ErrorBadRequest;
-use actix_web::{App, HttpServer, get};
+use actix_web::{get, App, HttpRequest, HttpServer, Result};
 
-#[get("/")]
-async fn index() -> actix_web::Result<String> {
-    // let result = Err(MyError{name: "test error"});
-
-    // result.map_err(|err| error::ErrorBadRequest(err.name))
-    Err(ErrorBadRequest("hello"))
+#[get("/a/{v1}/{v2}/")]
+async fn index(req: HttpRequest) -> Result<String> {
+    let v1: u8 = req.match_info().get("v1").unwrap().parse().unwrap();
+    let v2: u8 = req.match_info().query("v2").parse().unwrap();
+    let (v3, v4): (u8, u8) = req.match_info().load().unwrap();
+    Ok(format!("Values {} {} {} {}", v1, v2, v3, v4))
 }
 
 #[actix_web::main]
