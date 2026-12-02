@@ -1,30 +1,19 @@
-use actix_web::{
-    HttpResponse,
-    guard::{Guard, GuardContext},
-    http,
-};
+use actix_web::{App, HttpServer, Result, web};
+use serde::Deserialize;
 
-struct ContentTypeHeader;
+#[derive(Deserialize)]
+struct Info {
+    username: String,
+}
 
-impl Guard for ContentTypeHeader {
-    fn check(&self, ctx: &GuardContext<'_>) -> bool {
-        ctx.head()
-            .headers()
-            .contains_key(http::header::CONTENT_TYPE)
-    }
+async fn index(info: web::Json<Info>) -> Result<String> {
+    Ok(format!("Welcome {}", info.username))
 }
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
-    use actix_web::{App, HttpServer, web};
-
-    HttpServer::new(|| {
-        App::new().route(
-            "/",
-            web::route().guard(ContentTypeHeader).to(HttpResponse::Ok),
-        )
-    })
-    .bind(("127.0.0.1", 8080))?
-    .run()
-    .await
+    HttpServer::new(|| App::new().route("/", web::post().to(index)))
+        .bind(("127.0.0.1", 8080))?
+        .run()
+        .await
 }
